@@ -1,0 +1,67 @@
+
+# Node.js
+node_modules/
+dist/
+
+# Java
+target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+.settings/
+.project
+.classpath
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Old and rolled-back project versions
+_to_delete/
+SafeEvent_AI.zip
+# Generated source dump containing demo credentials
+3-FRONTEND-VSCODE 2/all_source.txt
+
+# IDE and generated logs
+.factorypath
+*.log
+
+# Temporary debugging and patch scripts
+3-FRONTEND-VSCODE 2/patch_*.py
+3-FRONTEND-VSCODE 2/patch_*.sh
+3-FRONTEND-VSCODE 2/trace_*.py
+3-FRONTEND-VSCODE 2/CheckBraces.java
+3-FRONTEND-VSCODE 2/TestDB.java
+
+# Additional temporary debugging files
+3-FRONTEND-VSCODE 2/add_repo.sh
+3-FRONTEND-VSCODE 2/fix_*.sh
+3-FRONTEND-VSCODE 2/trace*.py
+3-FRONTEND-VSCODE 2/query.sql
+3-FRONTEND-VSCODE 2/test_scenarios.txt
+
+# Local credential and demo password update scripts
+1-DATABASE-SQL/change_admin_credentials.sql
+1-DATABASE-SQL/fix_passwords.sql
+
+# Local database seed data containing demo user credentials
+1-DATABASE-SQL/data.sql
+
+# Local database seed data containing demo user credentials
+1-DATABASE-SQL/data.sql

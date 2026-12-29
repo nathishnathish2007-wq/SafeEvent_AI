@@ -1,0 +1,19 @@
+# SafeEvent AI service dependencies.
+#
+# Versions are pinned to exactly what model.pkl was trained with. A pickle
+# written by one scikit-learn version and loaded by another emits
+# InconsistentVersionWarning and can fail outright.
+#
+#   pip install -r requirements.txt
+#
+# If pip resolves different versions for your Python (these need Python 3.10+),
+# just retrain - it takes a couple of seconds and removes the problem entirely:
+#
+#   python generate_dataset.py
+#   python train_model.py
+
+Flask==3.1.3
+pandas==3.0.2
+numpy==2.4.4
+scikit-learn==1.8.0
+joblib==1.5.3

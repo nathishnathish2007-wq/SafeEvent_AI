@@ -1,0 +1,14 @@
+-- ╔═══════════════════════════════════════════════════════════════╗
+-- ║      SafeEvent AI — Database Setup (MySQL)                  ║
+-- ║      Run this file FIRST before starting the backend        ║
+-- ╚═══════════════════════════════════════════════════════════════╝
+--
+-- HOW TO RUN:
+-- Option A: MySQL Workbench → File → Open SQL Script → Select this file → Execute
+-- Option B: MySQL CLI → mysql -u root -p < schema.sql
+--
+-- AFTER THIS: The Spring Boot backend will auto-run data.sql to seed demo data.
+-- You can also run data.sql manually if needed.
+--
+-- ═══════════════════════════════════════════════════════════════
+

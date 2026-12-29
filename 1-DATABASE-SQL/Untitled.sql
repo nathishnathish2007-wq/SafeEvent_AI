@@ -1,0 +1,4 @@
+SHOW DATABASES;
+USE safeevent_db;
+
+SHOW TABLES;

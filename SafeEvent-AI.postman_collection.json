@@ -1,0 +1,1695 @@
+{
+  "info": {
+    "name": "SafeEvent AI - All APIs (57)",
+    "description": "55 internal REST endpoints (micro 8081 + macro 8082) plus 2 external APIs.\n\nSETUP:\n1. Start MySQL, then micro-service (8081) and macro-service (8082).\n2. Set the collection variables email/password to an APPROVED account.\n3. Run '1 - Auth > Login' first - it saves {{token}} automatically.\n4. Every other request inherits Bearer {{token}}.\n\nMost GETs need any role; POST/PUT/DELETE need ADMIN or ORGANIZER.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "authUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "coreUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "email",
+      "value": "admin@safeevent.com"
+    },
+    {
+      "key": "password",
+      "value": "Admin@123"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "eventId",
+      "value": "1"
+    },
+    {
+      "key": "zoneId",
+      "value": "1"
+    },
+    {
+      "key": "staffId",
+      "value": "1"
+    },
+    {
+      "key": "volunteerId",
+      "value": "1"
+    },
+    {
+      "key": "issueId",
+      "value": "1"
+    },
+    {
+      "key": "documentId",
+      "value": "1"
+    },
+    {
+      "key": "ackId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Health / Connection check",
+      "item": [
+        {
+          "name": "Health - micro-service (8081)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/actuator/health",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Should return 200 UP. If 'Could not get response' the service is not running.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('micro-service reachable', () => pm.response.code !== 0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health - macro-service (8082)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/actuator/health",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Should return 200 UP. If 'Could not get response' the service is not running.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ping macro (expect 401 = alive, secured)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "401/403 here is GOOD - it proves the service is up and security is on.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - Auth (micro 8081)",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/api/auth/login",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Saves the JWT into the {{token}} collection variable automatically.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "if (d.token) { pm.collectionVariables.set('token', d.token); console.log('token saved'); }",
+                  "if (d.userId) pm.collectionVariables.set('userId', d.userId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/api/auth/register",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "201 Created, status PENDING, no token. Admin must approve.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"\",\n  \"name\": \"New User\",\n  \"role\": \"ORGANIZER\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Users (micro 8081)",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/users/me",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/api/users/me",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"9999999999\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List all users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/users",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Admin Registrations (micro 8081)",
+      "item": [
+        {
+          "name": "List registrations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/admin/registrations",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "registrations"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Pending count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/admin/registrations/pending-count",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "registrations",
+                "pending-count"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Approve registration",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/admin/registrations/1/approve",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "registrations",
+                "1",
+                "approve"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Reject registration",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/admin/registrations/1/reject",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "registrations",
+                "1",
+                "reject"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Events (macro 8082)",
+      "item": [
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "const arr = Array.isArray(d) ? d : (d.content || d.data || []);",
+                  "if (arr.length && arr[0].id) pm.collectionVariables.set('eventId', arr[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get event by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "My events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/mine",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "mine"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Event\",\n  \"venue\": \"Chennai Trade Centre\",\n  \"expectedAttendance\": 5000,\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-02\",\n  \"latitude\": 13.0104,\n  \"longitude\": 80.211\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('eventId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Event\",\n  \"venue\": \"New Venue\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rename event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/rename",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "rename"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Renamed Event\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "AI predict",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/predict",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "predict"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Event dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/dashboard",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "dashboard"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Zones (macro 8082)",
+      "item": [
+        {
+          "name": "List zones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/zones",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "zones"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('zoneId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get zone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/zones/{{zoneId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "zones",
+                "{{zoneId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create zone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/zones",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "zones"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zone A\",\n  \"capacity\": 500,\n  \"riskLevel\": \"MEDIUM\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('zoneId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update zone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/zones/{{zoneId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "zones",
+                "{{zoneId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zone A Updated\",\n  \"capacity\": 600\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete zone",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/zones/{{zoneId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "zones",
+                "{{zoneId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Staff (macro 8082)",
+      "item": [
+        {
+          "name": "List staff for event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/staff",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "staff"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('staffId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/staff/{{staffId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "staff",
+                "{{staffId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/staff",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "staff"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"role\": \"SECURITY\",\n  \"phone\": \"9876543210\",\n  \"email\": \"ravi@example.com\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('staffId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update staff",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/staff/{{staffId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "staff",
+                "{{staffId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi K\",\n  \"role\": \"MEDICAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete staff",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/staff/{{staffId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "staff",
+                "{{staffId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - Volunteers (macro 8082)",
+      "item": [
+        {
+          "name": "List volunteers for event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/volunteers",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "volunteers"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('volunteerId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get volunteer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/volunteers/{{volunteerId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "{{volunteerId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create volunteer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/volunteers",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "volunteers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya S\",\n  \"phone\": \"9123456780\",\n  \"email\": \"priya@example.com\",\n  \"skills\": \"First Aid\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('volunteerId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update volunteer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/volunteers/{{volunteerId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "{{volunteerId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Sundar\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign volunteer to zone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/volunteers/{{volunteerId}}/assign",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "{{volunteerId}}",
+                "assign"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zoneId\": \"{{zoneId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete volunteer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/volunteers/{{volunteerId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "{{volunteerId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 - Issues (macro 8082)",
+      "item": [
+        {
+          "name": "List issues for event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/issues",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "issues"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('issueId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get issue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/issues/{{issueId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "issues",
+                "{{issueId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create issue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/issues",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "issues"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Overcrowding at Gate 2\",\n  \"description\": \"Queue building up\",\n  \"severity\": \"HIGH\",\n  \"status\": \"OPEN\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('issueId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update issue",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/issues/{{issueId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "issues",
+                "{{issueId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9 - Documents (macro 8082)",
+      "item": [
+        {
+          "name": "List documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/documents",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "documents"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('documentId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get document",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/documents/{{documentId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/documents",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "documents"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fire Safety Plan\",\n  \"type\": \"SAFETY_PLAN\",\n  \"content\": \"Evacuation routes ...\",\n  \"active\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('documentId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update document",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/documents/{{documentId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fire Safety Plan v2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Toggle document status",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/documents/{{documentId}}/toggle-status",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "{{documentId}}",
+                "toggle-status"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Delete document",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/documents/{{documentId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Acknowledgements (macro 8082)",
+      "item": [
+        {
+          "name": "List acknowledgements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/acknowledgements",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "acknowledgements"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); const a=Array.isArray(d)?d:[]; if(a.length) pm.collectionVariables.set('ackId', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create acknowledgement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/acknowledgements",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "acknowledgements"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"userId\": \"{{userId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=pm.response.json(); if(d.id) pm.collectionVariables.set('ackId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acknowledge",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/acknowledgements/{{ackId}}/acknowledge",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "acknowledgements",
+                "{{ackId}}",
+                "acknowledge"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Confirm",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/acknowledgements/{{ackId}}/confirm",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "acknowledgements",
+                "{{ackId}}",
+                "confirm"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Emergency (macro 8082)",
+      "item": [
+        {
+          "name": "Scenarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/emergency/scenarios",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "emergency",
+                "scenarios"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/events/{{eventId}}/emergency/services",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "emergency",
+                "services"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Reports (macro 8082)",
+      "item": [
+        {
+          "name": "Event summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/reports/event-summary?eventId={{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "event-summary?eventId={{eventId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Success metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/reports/success-metrics?eventId={{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "success-metrics?eventId={{eventId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/reports/dashboard-stats",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "dashboard-stats"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chart data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coreUrl}}/api/reports/chart-data?eventId={{eventId}}",
+              "host": [
+                "{{coreUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "chart-data?eventId={{eventId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - External APIs",
+      "item": [
+        {
+          "name": "Nominatim geocode search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "https://nominatim.openstreetmap.org/search?format=json&limit=5&q=Chennai Trade Centre",
+              "protocol": "https",
+              "host": [
+                "nominatim",
+                "openstreetmap",
+                "org"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "q",
+                  "value": "Chennai Trade Centre"
+                }
+              ]
+            },
+            "description": "Used by App.jsx for venue location search."
+          }
+        },
+        {
+          "name": "OSM tile server",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "https://a.tile.openstreetmap.org/12/2926/1997.png",
+              "protocol": "https",
+              "host": [
+                "a",
+                "tile",
+                "openstreetmap",
+                "org"
+              ],
+              "path": [
+                "12",
+                "2926",
+                "1997.png"
+              ]
+            },
+            "description": "Leaflet map tiles."
+          }
+        }
+      ]
+    }
+  ]
+}
