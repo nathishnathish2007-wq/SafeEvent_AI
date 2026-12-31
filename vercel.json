@@ -1,0 +1,65 @@
+
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "3-FRONTEND-VSCODE 2",
+      "framework": "vite"
+    },
+    "auth": {
+      "root": "2-BACKEND-ECLIPSE/micro-service",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+    "core": {
+      "root": "2-BACKEND-ECLIPSE/macro-service",
+      "runtime": "container",
+      "entrypoint": "Dockerfile",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ai",
+          "format": "url",
+          "env": "APP_AI_BASE_URL"
+        }
+      ]
+    },
+    "ai": {
+      "root": "4-AI-SERVICE",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/auth/(.*)",
+      "destination": {
+        "service": "auth"
+      }
+    },
+    {
+      "source": "/api/users/(.*)",
+      "destination": {
+        "service": "auth"
+      }
+    },
+    {
+      "source": "/api/admin/(.*)",
+      "destination": {
+        "service": "auth"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "core"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
+}

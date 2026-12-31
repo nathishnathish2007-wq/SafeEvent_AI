@@ -15,9 +15,8 @@
 // Backend URLs are configurable through Vite environment variables.
 // If the variables are not configured, localhost URLs are used.
 
-const AUTH_BASE = `${import.meta.env.VITE_AUTH_API_URL || "http://localhost:8081"}/api`;
-const CORE_BASE = `${import.meta.env.VITE_CORE_API_URL || "http://localhost:8082"}/api`;
-
+const AUTH_BASE = `${import.meta.env.VITE_AUTH_API_URL || ""}/api`;
+const CORE_BASE = `${import.meta.env.VITE_CORE_API_URL || ""}/api`;
 // â”€â”€â”€ Token Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function getToken() {
